@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FITX | Health OS - النظام الكامل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           الهوية البصرية الجديدة (طابع الجيم والطاقة)
+           ========================================= */
+        :root {
+            --primary-color: #ff4b1f; /* برتقالي/أحمر ناري حماسي */
+            --secondary-color: #ff9068; /* درجة أفتح للطاقة */
+            --bg-dark: #0a0a0a;
+            --card-bg: rgba(15, 15, 15, 0.9); /* كروت داكنة صلبة */
+            --text-light: #ffffff;
+            --text-muted: #b0bec5;
+            --border-color: rgba(255, 255, 255, 0.15);
+            --danger-red: #e60000;
+        }
+
+        body {
+            margin: 0; 
+            font-family: 'Cairo', sans-serif; 
+            color: var(--text-light);
+            /* صورة خلفية سينمائية من الجيم مع طبقة غامقة للقراءة */
+            background: linear-gradient(rgba(10, 10, 10, 0.85), rgba(10, 10, 10, 0.95)), 
+                        url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=2070&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background-color: rgba(0, 0, 0, 0.8); position: fixed; width: 100%; top: 0; box-sizing: border-box; z-index: 1000; border-bottom: 2px solid var(--primary-color); backdrop-filter: blur(10px); }
+        .logo { font-size: 2.2rem; font-weight: 900; color: var(--text-light); letter-spacing: 2px; text-transform: uppercase; }
+        .logo span { color: var(--primary-color); }
+
+        .btn { display: inline-block; width: 100%; padding: 15px 0; border-radius: 8px; text-align: center; font-weight: 900; font-size: 1.2rem; cursor: pointer; transition: all 0.3s ease; font-family: 'Cairo', sans-serif; border: none; text-transform: uppercase; letter-spacing: 1px; }
+        
+        /* أزرار حماسية */
+        .btn-primary { background: linear-gradient(45deg, var(--primary-color), var(--secondary-color)); color: #fff; box-shadow: 0 4px 15px rgba(255, 75, 31, 0.3); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(255, 75, 31, 0.6); }
+        
+        .btn-outline { background: transparent; border: 2px solid var(--primary-color); color: var(--primary-color); }
+        .btn-outline:hover { background: var(--primary-color); color: #fff; }
+
+        .view-section { display: none; animation: fadeIn 0.5s ease-in-out; padding: 120px 20px 50px; min-height: 100vh; box-sizing: border-box; }
+        #home-view { display: block; } 
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Auth Forms */
+        .auth-container { max-width: 500px; margin: 0 auto; background: var(--card-bg); border: 2px solid #222; border-radius: 12px; padding: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); position: relative; overflow: hidden; }
+        .form-row { display: flex; gap: 15px; margin-bottom: 20px; }
+        .form-group { width: 100%; margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text-light); font-weight: bold; font-size: 1rem; text-transform: uppercase; }
+        .form-input { width: 100%; padding: 15px; background: rgba(0,0,0,0.7); border: 1px solid #444; border-radius: 6px; color: white; font-family: 'Cairo'; font-size: 1.1rem; box-sizing: border-box; transition: 0.3s; }
+        .form-input:focus { border-color: var(--primary-color); outline: none; }
+        .error-message { color: var(--primary-color); font-size: 0.9rem; margin-top: 5px; display: none; font-weight: bold; }
+
+        .otp-container { display: flex; justify-content: space-between; gap: 15px; margin: 30px 0; direction: ltr; }
+        .otp-input { width: 65px; height: 65px; font-size: 2.5rem; text-align: center; background: rgba(0,0,0,0.7); border: 2px solid #444; border-radius: 8px; color: var(--primary-color); transition: 0.3s; font-weight: 900; }
+        .otp-input:focus { border-color: var(--primary-color); outline: none; box-shadow: 0 0 15px rgba(255, 75, 31, 0.4); }
+
+        .processing-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); border-radius: 12px; text-align: center; padding-top: 150px; z-index: 10; }
+        .spinner { width: 60px; height: 60px; border: 5px solid #222; border-top: 5px solid var(--primary-color); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* =========================================
+           تنسيق كروت الاشتراكات (الـ 4 كروت الرياضية)
+           ========================================= */
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; max-width: 1200px; margin: 0 auto; }
+        .pricing-card { background: var(--card-bg); border: 1px solid #333; border-radius: 12px; padding: 40px 25px; text-align: right; transition: 0.4s; position: relative; }
+        .pricing-card:hover { transform: translateY(-10px); border-color: var(--primary-color); box-shadow: 0 10px 30px rgba(255, 75, 31, 0.15); }
+        .plan-price { font-size: 3.5rem; font-weight: 900; margin: 15px 0; color: #fff; }
+        .plan-price span { font-size: 1.1rem; color: var(--text-muted); font-weight: normal; }
+        .plan-features { list-style: none; padding: 0; margin-bottom: 30px; color: #ddd; }
+        .plan-features li { margin-bottom: 12px; font-size: 1.1rem; font-weight: bold; }
+        .plan-features li::before { content: '✔'; color: var(--primary-color); margin-left: 10px; font-size: 1.2rem; }
+
+        /* تمييز باقة البريميوم */
+        .premium-card { border: 2px solid var(--primary-color); transform: scale(1.05); background: linear-gradient(180deg, rgba(20,20,20,0.95) 0%, rgba(255, 75, 31, 0.05) 100%); }
+        .premium-card:hover { transform: scale(1.05) translateY(-10px); border-color: var(--secondary-color); }
+        .premium-badge { position: absolute; top: -15px; right: 20px; background: var(--primary-color); color: white; padding: 5px 20px; border-radius: 4px; font-size: 1rem; font-weight: 900; text-transform: uppercase; }
+
+        /* تمييز باقة التجربة المجانية */
+        .trial-card { border: 2px dashed #666; background: rgba(0,0,0,0.5); }
+        .trial-card:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
+
+        /* Payment & InBody */
+        .vf-cash-container { max-width: 550px; margin: 0 auto; background: #111; border: 2px solid var(--danger-red); border-radius: 12px; padding: 40px; text-align: right; position: relative; box-shadow: 0 10px 40px rgba(230, 0, 0, 0.2); }
+        .transfer-number { font-size: 2.8rem; color: #fff; letter-spacing: 4px; font-weight: 900; margin: 15px 0; text-align: center; text-shadow: 2px 2px 0px var(--danger-red); }
+        .upload-container { max-width: 600px; margin: 0 auto; border: 3px dashed var(--primary-color); border-radius: 12px; padding: 60px 20px; text-align: center; background: rgba(255, 75, 31, 0.05); transition: 0.3s; }
+        .upload-container:hover { background: rgba(255, 75, 31, 0.1); border-color: var(--secondary-color); }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">FIT<span>X</span></div>
+        <div><button class="btn btn-outline" style="width: auto; padding: 8px 30px; font-size: 1rem;" onclick="showView('register-view')">تسجيل الدخول</button></div>
+    </nav>
+
+    <div id="home-view" class="view-section" style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; padding: 0;">
+        <h1 style="font-size: 6rem; margin-bottom: 0; text-transform: uppercase; letter-spacing: -2px; text-shadow: 0 10px 30px rgba(0,0,0,0.8);">FIT<span style="color: var(--primary-color);">X</span> OS</h1>
+        <p style="font-size: 1.8rem; color: #ddd; margin-bottom: 50px; font-weight: bold; text-shadow: 0 5px 15px rgba(0,0,0,0.8);">اكسر حدودك.. وابدأ التغيير الحقيقي</p>
+        <button class="btn btn-primary" style="width: auto; padding: 18px 60px; font-size: 1.5rem;" onclick="showView('register-view')">ابدأ التحدي الآن</button>
+    </div>
+
+    <div id="register-view" class="view-section">
+        <div class="auth-container">
+            <div class="processing-overlay" id="register-loader"><div class="spinner"></div><h3 style="color: white;">جاري التجهيز...</h3></div>
+            <h2 style="text-align: center; margin-top: 0; font-size: 2rem; text-transform: uppercase;">انضم للأبطال</h2>
+            <hr style="border-color: #333; margin-bottom: 30px;">
+            <div class="form-row">
+                <div class="form-group" style="margin-bottom: 0;"><label>الاسم الأول</label><input type="text" class="form-input" id="fname" placeholder="أحمد"></div>
+                <div class="form-group" style="margin-bottom: 0;"><label>اسم العائلة</label><input type="text" class="form-input" id="lname" placeholder="محمد"></div>
+            </div>
+            <div class="form-group"><label>رقم الموبايل</label><input type="tel" class="form-input" id="reg-phone" placeholder="010XXXXXXXX"></div>
+            <div class="form-group"><label>البريد الإلكتروني</label><input type="email" class="form-input" id="reg-email" placeholder="example@gmail.com"></div>
+            <button class="btn btn-primary" style="margin-top: 15px;" onclick="validateAndRegister()">متابعة</button>
+        </div>
+    </div>
+
+    <div id="otp-view" class="view-section">
+        <div class="auth-container">
+            <div class="processing-overlay" id="otp-loader"><div class="spinner"></div><h3 style="color: white;">جاري التحقق...</h3></div>
+            <div style="text-align: center; font-size: 3.5rem; margin-bottom: 10px; color: var(--primary-color);">📱</div>
+            <h2 style="text-align: center; margin-top: 0; font-size: 2rem;">تأكيد رقم الموبايل</h2>
+            <p style="text-align: center; color: var(--text-muted); font-size: 1.1rem;">أرسلنا رمز التأكيد (1234 للتجربة) إلى الرقم <br><strong id="display-phone" style="color: white; font-size: 1.3rem;"></strong></p>
+            <div class="otp-container">
+                <input type="text" class="otp-input" maxlength="1" onkeyup="moveToNext(this, 'otp2')">
+                <input type="text" class="otp-input" id="otp2" maxlength="1" onkeyup="moveToNext(this, 'otp3')">
+                <input type="text" class="otp-input" id="otp3" maxlength="1" onkeyup="moveToNext(this, 'otp4')">
+                <input type="text" class="otp-input" id="otp4" maxlength="1">
+            </div>
+            <button class="btn btn-primary" onclick="verifyOTP()">تأكيد ومتابعة</button>
+        </div>
+    </div>
+
+    <div id="pricing-view" class="view-section">
+        <div style="text-align: center; margin-bottom: 60px;">
+            <h1 style="color: var(--primary-color); font-size: 3rem;">جاهز للتحدي يا <span id="welcome-name"></span>؟ 💪</h1>
+            <p style="font-size: 1.4rem; color: #ddd; font-weight: bold;">اختر الخطة اللي هتوصلك لهدفك</p>
+        </div>
+
+        <div class="pricing-grid">
+            
+            <div class="pricing-card trial-card">
+                <h3 style="font-size: 1.8rem; margin: 0; color: #fff;">Free Trial</h3>
+                <div class="plan-price">0<span> ج.م / 7 أيام</span></div>
+                <ul class="plan-features">
+                    <li>تجربة النظام الذكي</li>
+                    <li>خطة مبدئية</li>
+                    <li>حساب السعرات</li>
+                </ul>
+                <button class="btn btn-outline" style="border-color: #fff; color: #fff;" onclick="startFreeTrial()">ابدأ مجاناً</button>
+            </div>
+
+            <div class="pricing-card">
+                <h3 style="font-size: 1.8rem; margin: 0; color: #fff;">Basic</h3>
+                <div class="plan-price">99<span> ج.م / شهر</span></div>
+                <ul class="plan-features">
+                    <li>خطة تدريب وتغذية</li>
+                    <li>متابعة أساسية</li>
+                    <li>تقارير محدودة</li>
+                </ul>
+                <button class="btn btn-outline" onclick="goToPayment('Basic', 99)">اشترك الآن</button>
+            </div>
+
+            <div class="pricing-card premium-card">
+                <div class="premium-badge">الأكثر طلباً</div>
+                <h3 style="font-size: 1.8rem; margin: 0; color: var(--primary-color);">Premium</h3>
+                <div class="plan-price">199<span> ج.م / شهر</span></div>
+                <ul class="plan-features">
+                    <li>كل مزايا Basic</li>
+                    <li>تحليل InBody متقدم</li>
+                    <li>مراكز وتحديات</li>
+                </ul>
+                <button class="btn btn-primary" onclick="goToPayment('Premium', 199)">اشترك الآن</button>
+            </div>
+
+            <div class="pricing-card">
+                <h3 style="font-size: 1.8rem; margin: 0; color: #ffd700;">Pro</h3>
+                <div class="plan-price">350<span> ج.م / شهر</span></div>
+                <ul class="plan-features">
+                    <li>كل مزايا Premium</li>
+                    <li>استشارات لايف شهرية</li>
+                    <li>دعم أولوية V.I.P</li>
+                </ul>
+                <button class="btn btn-outline" style="border-color: #ffd700; color: #ffd700;" onclick="goToPayment('Pro', 350)">اشترك الآن</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="payment-view" class="view-section">
+        <div class="vf-cash-container">
+            <div class="processing-overlay" id="payment-loader"><div class="spinner"></div><h3 style="color: white;">جاري التحقق من السيرفر...</h3></div>
+            <h2 style="text-align: center; margin-top: 0; font-size: 2.5rem; color: var(--danger-red); text-transform: uppercase;">Vodafone Cash</h2>
+            <hr style="border-color: #333; margin-bottom: 25px;">
+            <div style="background: rgba(0,0,0,0.5); padding: 20px; border-radius: 8px; text-align: center; margin-bottom: 25px; border: 1px solid #333;">
+                <p style="margin: 0; color: var(--text-muted); font-size: 1.1rem; font-weight: bold;">برجاء تحويل مبلغ <strong style="color: white; font-size: 1.5rem;"><span id="selected-price"></span> ج.م</strong> على الرقم:</p>
+                <div class="transfer-number">01021157191</div>
+            </div>
+            <div class="form-group"><label>رقم الموبايل المحول منه:</label><input type="text" class="form-input" id="user-phone" placeholder="010XXXXXXXX"></div>
+            <div class="form-group"><label>رقم العملية (Transaction ID):</label><input type="text" class="form-input" id="trans-id" placeholder="أدخل رقم العملية المكون من 8-15 رقم"></div>
+            <button class="btn" style="background: var(--danger-red); color: white; margin-top: 15px;" onclick="verifyPayment()">تأكيد العملية فوراً</button>
+            <button class="btn btn-outline" style="margin-top: 15px; border-color: #444; color: #888;" onclick="showView('pricing-view')">إلغاء والرجوع</button>
+        </div>
+    </div>
+
+    <div id="inbody-view" class="view-section">
+        <div style="text-align: center; margin-bottom: 50px;">
+            <h1 style="color: var(--primary-color); font-size: 3rem;"><span id="success-message">العملية تمت بنجاح! 🏆</span></h1>
+            <p style="font-size: 1.5rem; color: #ddd; font-weight: bold;">دلوقتي ارفع تقرير الـ InBody بتاعك عشان الذكاء الاصطناعي يبدأ يشتغل</p>
+        </div>
+        <div class="upload-container">
+            <div style="font-size: 5rem; margin-bottom: 20px;">📊</div>
+            <h2 style="font-size: 2rem; margin-bottom: 10px;">اسحب التقرير هنا</h2>
+            <p style="color: var(--text-muted); font-size: 1.1rem;">يدعم ملفات PDF و صور (JPG, PNG) بجودة عالية</p>
+            <button class="btn btn-primary" style="width: auto; padding: 15px 50px; margin-top: 30px;">تصفح الملفات</button>
+        </div>
+    </div>
+
+    <script>
+        function showView(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => el.style.display = 'none');
+            document.getElementById(viewId).style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        function validateAndRegister() {
+            let fname = document.getElementById('fname').value;
+            let phone = document.getElementById('reg-phone').value;
+            if(!fname || phone.length < 11) { alert("يرجى إدخال البيانات بشكل صحيح"); return; }
+            document.getElementById('welcome-name').innerText = fname;
+            document.getElementById('display-phone').innerText = phone;
+            document.getElementById('register-loader').style.display = 'block';
+            setTimeout(() => { document.getElementById('register-loader').style.display = 'none'; showView('otp-view'); }, 1500);
+        }
+
+        function moveToNext(current, nextId) { if(current.value.length >= 1 && nextId) document.getElementById(nextId).focus(); }
+
+        function verifyOTP() {
+            document.getElementById('otp-loader').style.display = 'block';
+            setTimeout(() => { document.getElementById('otp-loader').style.display = 'none'; showView('pricing-view'); }, 1500);
+        }
+
+        function startFreeTrial() {
+            document.getElementById('success-message').innerText = "أهلاً بيك في الـ 7 أيام المجانية! 🔥";
+            showView('inbody-view');
+        }
+
+        function goToPayment(planName, price) {
+            document.getElementById('selected-price').innerText = price;
+            showView('payment-view');
+        }
+
+        function verifyPayment() {
+            let phone = document.getElementById('user-phone').value;
+            let transId = document.getElementById('trans-id').value;
+            if(phone.length < 11 || transId.length < 5) { alert("تأكد من إدخال رقم هاتف ورقم عملية صحيحين"); return; }
+            document.getElementById('payment-loader').style.display = 'block';
+            setTimeout(() => { 
+                document.getElementById('payment-loader').style.display = 'none'; 
+                document.getElementById('success-message').innerText = "تم استلام طلبك للمراجعة! ⏳";
+                showView('inbody-view'); 
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
